@@ -62,7 +62,7 @@ committed_numstat=$(git diff --numstat $merge_base HEAD)
 staged_numstat=$(git diff --cached --numstat)
 combined_numstat=$(git diff --numstat $merge_base)
 
-# Calculate totals for committed changes
+# Calculate totals for committed changes only
 committed_added=0
 committed_removed=0
 if [ ! -z "$committed_numstat" ]; then
@@ -76,7 +76,7 @@ if [ ! -z "$committed_numstat" ]; then
     done <<< "$committed_numstat"
 fi
 
-# Calculate totals for staged changes
+# Calculate totals for staged changes only
 staged_added=0
 staged_removed=0
 if [ ! -z "$staged_numstat" ]; then
@@ -90,7 +90,7 @@ if [ ! -z "$staged_numstat" ]; then
     done <<< "$staged_numstat"
 fi
 
-# Calculate totals for all changes (committed + staged)
+# Calculate totals for ALL changes (this is the authoritative count - no double counting)
 total_added=0
 total_removed=0
 if [ ! -z "$combined_numstat" ]; then
@@ -121,10 +121,12 @@ echo -e "    Lines added: ${GREEN}+$staged_added${NC}"
 echo -e "    Lines removed: ${RED}-$staged_removed${NC}"
 echo -e "    Net change: $staged_net lines"
 echo ""
-echo -e "  ${BLUE}Total changes (committed + staged):${NC}"
+echo -e "  ${BLUE}Total branch changes (no double counting):${NC}"
 echo -e "    Lines added: ${GREEN}+$total_added${NC}"
 echo -e "    Lines removed: ${RED}-$total_removed${NC}"
 echo -e "    Net change: $total_net lines"
+echo -e "    ${BLUE}ℹ️  Note: If files are modified in both committed and staged changes,${NC}"
+echo -e "    ${BLUE}   they are counted only once in the total.${NC}"
 echo ""
 
 # Check if changes exceed threshold
