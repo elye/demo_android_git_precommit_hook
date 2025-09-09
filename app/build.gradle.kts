@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Install git hooks before any build task
+tasks.whenTaskAdded {
+    if (name in listOf("preBuild", "preDebugBuild", "preReleaseBuild")) {
+        dependsOn(":installGitHooks")
+    }
+}
+
 android {
     namespace = "com.example.androidprecommithook"
     compileSdk = 36
