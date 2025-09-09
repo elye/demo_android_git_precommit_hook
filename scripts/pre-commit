@@ -60,7 +60,7 @@ combined_stats=$(git diff --stat $merge_base)
 # Extract line counts using git diff --numstat
 committed_numstat=$(git diff --numstat $merge_base HEAD)
 staged_numstat=$(git diff --cached --numstat)
-combined_numstat=$(git diff --numstat $merge_base)
+# For combined stats, we'll calculate it from committed + staged to avoid unstaged changes
 
 # Calculate totals for committed changes only
 committed_added=0
@@ -90,10 +90,16 @@ if [ ! -z "$staged_numstat" ]; then
     done <<< "$staged_numstat"
 fi
 
-# Calculate totals for ALL changes (this is the authoritative count - no double counting)
+# Calculate totals for ALL changes (committed + staged, excluding unstaged)
+# Use git diff-index to get the combined committed + staged changes
 total_added=0
 total_removed=0
-if [ ! -z "$combined_numstat" ]; then
+
+# Get what the total diff would be if we committed the staged changes
+# This gives us committed + staged without unstaged changes
+total_diff_numstat=$(git diff-index --numstat --cached $merge_base)
+
+if [ ! -z "$total_diff_numstat" ]; then
     while IFS=$'\t' read -r added removed file; do
         if [[ "$added" =~ ^[0-9]+$ ]]; then
             total_added=$((total_added + added))
@@ -101,7 +107,11 @@ if [ ! -z "$combined_numstat" ]; then
         if [[ "$removed" =~ ^[0-9]+$ ]]; then
             total_removed=$((total_removed + removed))
         fi
-    done <<< "$combined_numstat"
+    done <<< "$total_diff_numstat"
+else
+    # Fallback: manually combine committed and staged (simple addition)
+    total_added=$((committed_added + staged_added))
+    total_removed=$((committed_removed + staged_removed))
 fi
 
 # Calculate net changes
