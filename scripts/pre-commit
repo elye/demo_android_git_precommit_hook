@@ -146,7 +146,17 @@ if [ $total_added -gt $THRESHOLD ] || [ $total_removed -gt $THRESHOLD ]; then
     
     # Prompt user
     echo -e "${YELLOW}Do you want to continue with this large commit? (y/N):${NC}"
-    read -r response
+    
+    # Read response - this will work with both interactive and piped input
+    if read -r response < /dev/tty 2>/dev/null; then
+        # Successfully read from terminal
+        echo "Response: $response"
+    else
+        # Fallback: try reading from stdin
+        read -r response
+        echo "Response: $response"
+    fi
+    
     case $response in
         [yY]|[yY][eE][sS])
             echo -e "${GREEN}✅ Proceeding with commit...${NC}"
