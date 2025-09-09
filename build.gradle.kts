@@ -32,9 +32,13 @@ tasks.register("installGitHooks") {
         makeExecutableProcess.waitFor()
         
         if (makeExecutableProcess.exitValue() == 0) {
+            // Read the actual threshold from the pre-commit script
+            val thresholdLine = preCommitScript.readLines().find { it.contains("THRESHOLD=") }
+            val threshold = thresholdLine?.substringAfter("THRESHOLD=")?.trim() ?: "100"
+            
             println("✅ Git pre-commit hook installed successfully!")
             println("📍 Location: ${preCommitHook.absolutePath}")
-            println("🔍 The hook will check for commits with more than 100 lines of changes")
+            println("🔍 The hook will check for commits with more than $threshold lines of changes")
         } else {
             throw GradleException("Failed to make pre-commit hook executable")
         }
