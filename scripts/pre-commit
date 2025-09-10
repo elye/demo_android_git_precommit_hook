@@ -48,15 +48,6 @@ fi
 # This includes both committed changes and staged changes
 echo -e "${BLUE}📊 Analyzing changes since branching from $main_branch...${NC}"
 
-# Get statistics for committed changes since branching
-committed_stats=$(git diff --stat $merge_base HEAD)
-
-# Get statistics for staged changes
-staged_stats=$(git diff --cached --stat)
-
-# Get combined statistics (all changes including staged)
-combined_stats=$(git diff --stat $merge_base)
-
 # Extract line counts using git diff --numstat
 committed_numstat=$(git diff --numstat $merge_base HEAD)
 staged_numstat=$(git diff --cached --numstat)
